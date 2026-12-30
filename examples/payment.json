@@ -1,0 +1,8 @@
+{
+  "principal": {"kind": "human", "id": "demo-customer"},
+  "session": {"id": "demo-visit", "seq": 1},
+  "action": "payment",
+  "resource": "demo-payee",
+  "attributes": {"authenticated": true, "amount": 800, "currency": "USD", "payee_new": true},
+  "context": {"device": {"class": "mobile", "id": "demo-phone"}}
+}

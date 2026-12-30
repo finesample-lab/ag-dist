@@ -1,0 +1,1089 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AccessGate API",
+    "version": "2.0.0-rc.1",
+    "description": "Backend API for checking actions, reviewing decisions and reporting confirmed outcomes."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18081"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Check process health",
+        "description": "No authentication required.",
+        "operationId": "health",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Check database readiness",
+        "description": "No authentication required.",
+        "operationId": "ready",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/credential": {
+      "get": {
+        "summary": "Inspect the calling key",
+        "description": "Requires a private key.",
+        "operationId": "credential",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "live"
+              ],
+              "example": "shadow"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Tenant",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Scopes",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/keys": {
+      "post": {
+        "summary": "Issue a key shown once",
+        "description": "Requires admin.",
+        "operationId": "issueKey",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "live"
+              ],
+              "example": "shadow"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Tenant",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Scopes",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Key"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/keys/{id}": {
+      "delete": {
+        "summary": "Revoke a key by ID",
+        "description": "Requires admin.",
+        "operationId": "revokeKey",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "live"
+              ],
+              "example": "shadow"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Tenant",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Scopes",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acknowledgment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "post": {
+        "summary": "Check one action",
+        "description": "Requires score.",
+        "operationId": "evaluate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "live"
+              ],
+              "example": "shadow"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Tenant",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Scopes",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verdict"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Preserve the fallback restriction on an unavailable check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Verdict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              },
+              "examples": {
+                "balance": {
+                  "value": {
+                    "principal": {
+                      "kind": "human",
+                      "id": "demo-customer"
+                    },
+                    "session": {
+                      "id": "demo-visit",
+                      "seq": 0
+                    },
+                    "action": "read_balance",
+                    "attributes": {
+                      "authenticated": true
+                    },
+                    "context": {
+                      "device": {
+                        "class": "mobile",
+                        "id": "demo-phone"
+                      }
+                    }
+                  }
+                },
+                "agent": {
+                  "value": {
+                    "principal": {
+                      "kind": "agent",
+                      "id": "demo-assistant",
+                      "version": "1",
+                      "on_behalf_of": "demo-customer"
+                    },
+                    "session": {
+                      "id": "demo-job",
+                      "seq": 0
+                    },
+                    "action": "payment",
+                    "resource": "demo-payee",
+                    "attributes": {
+                      "authenticated": true,
+                      "amount": 800,
+                      "currency": "USD",
+                      "task_class": "invoice_payment"
+                    }
+                  }
+                },
+                "payment": {
+                  "value": {
+                    "principal": {
+                      "kind": "human",
+                      "id": "demo-customer"
+                    },
+                    "session": {
+                      "id": "demo-visit",
+                      "seq": 1
+                    },
+                    "action": "payment",
+                    "resource": "demo-payee",
+                    "attributes": {
+                      "authenticated": true,
+                      "amount": 800,
+                      "currency": "USD",
+                      "payee_new": true
+                    },
+                    "context": {
+                      "device": {
+                        "class": "mobile",
+                        "id": "demo-phone"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verdicts/{id}": {
+      "get": {
+        "summary": "Review one event by ID",
+        "description": "Requires operate.",
+        "operationId": "review",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "live"
+              ],
+              "example": "shadow"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Tenant",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Scopes",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/outcomes": {
+      "post": {
+        "summary": "Attach a confirmed outcome",
+        "description": "Requires score.",
+        "operationId": "outcome",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "live"
+              ],
+              "example": "shadow"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Tenant",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-AccessGate-Expected-Scopes",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutcomeReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed or service unavailable. Never infer permission from an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Outcome"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Event": {
+        "type": "object",
+        "properties": {
+          "principal": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent",
+                  "service"
+                ],
+                "default": "human"
+              },
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "seq": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {},
+            "maxProperties": 64,
+            "description": "Bounded JSON object. Up to four object levels. Up to 64 keys per object, strings up to 512 characters and scalar arrays up to 64 items."
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "maxProperties": 64,
+                "description": "Bounded JSON object. Up to four object levels. Up to 64 keys per object, strings up to 512 characters and scalar arrays up to 64 items."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "principal",
+          "action"
+        ],
+        "additionalProperties": false,
+        "description": "The backend binds the principal, action and resource to the authenticated request. Verified agent and approval integrations use a partner contract, available from hello@finesample.com."
+      },
+      "Context": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "class": {
+                "type": "string",
+                "enum": [
+                  "desktop",
+                  "mobile",
+                  "tablet"
+                ]
+              }
+            }
+          }
+        },
+        "maxProperties": 64,
+        "description": "Bounded JSON object. Up to four object levels. Up to 64 keys per object, strings up to 512 characters and scalar arrays up to 64 items."
+      },
+      "Outcome": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "fraud",
+              "scam",
+              "legitimate",
+              "step_up_passed",
+              "step_up_failed"
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "Verdict": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "step_up",
+              "hold",
+              "block",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "step_up": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "human_proof": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "human_proof"
+            ]
+          },
+          "next_nonce": {
+            "type": "string"
+          },
+          "approval": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "used"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ]
+          },
+          "fallback": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "step_up",
+              "hold",
+              "block",
+              "unavailable"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "decision",
+          "reason"
+        ],
+        "description": "Use decision for application flow. Ignore fields you do not recognize."
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ts": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "resource": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "principal": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "on_behalf_of": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "ts",
+              "action",
+              "resource",
+              "principal"
+            ]
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "ts": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "ts"
+              ]
+            }
+          }
+        },
+        "required": [
+          "event",
+          "verdict",
+          "outcomes"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Credential": {
+        "type": "object",
+        "properties": {
+          "tenant": {
+            "type": "string"
+          },
+          "shadow": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "score",
+                "operate",
+                "admin"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tenant",
+          "shadow",
+          "scopes"
+        ]
+      },
+      "KeyRequest": {
+        "type": "object",
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "score",
+                "operate",
+                "admin"
+              ]
+            },
+            "minItems": 1
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "scopes"
+        ]
+      },
+      "Key": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "score",
+                "operate",
+                "admin"
+              ]
+            }
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "scopes"
+        ]
+      },
+      "Acknowledgment": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ]
+      },
+      "OutcomeReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "event_id",
+          "label"
+        ]
+      }
+    }
+  }
+}

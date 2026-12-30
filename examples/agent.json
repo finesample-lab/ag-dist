@@ -1,0 +1,7 @@
+{
+  "principal": {"kind": "agent", "id": "demo-assistant", "version": "1", "on_behalf_of": "demo-customer"},
+  "session": {"id": "demo-job", "seq": 0},
+  "action": "payment",
+  "resource": "demo-payee",
+  "attributes": {"authenticated": true, "amount": 800, "currency": "USD", "task_class": "invoice_payment"}
+}

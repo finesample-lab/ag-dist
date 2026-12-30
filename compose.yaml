@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: accessgate
+      POSTGRES_DB: accessgate
+      POSTGRES_PASSWORD: ${AG_DB_PASSWORD:?Set AG_DB_PASSWORD to a random hex string}
+    volumes:
+      - history:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "accessgate"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  accessgate:
+    image: finesample/ag-dist:2.0.0-rc.1-${AG_ARCH:?Set AG_ARCH to arm64 or amd64}
+    platform: linux/${AG_ARCH}
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://accessgate:${AG_DB_PASSWORD}@db:5432/accessgate
+      BOOTSTRAP_TENANT: local
+      BOOTSTRAP_ADMIN_KEY: ${AG_ADMIN_KEY:?Set AG_ADMIN_KEY to a random hex string}
+      SHADOW_ONLY: "${AG_SHADOW_ONLY:-true}"
+    ports:
+      - "127.0.0.1:${AG_PORT:-18081}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  history: {}

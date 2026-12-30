@@ -1,0 +1,6 @@
+benchmark,scenario,observations,flagged,flagged_percent,human_reference_count,human_flags,target_false_positive_percent
+RBA,recorded_sign_in_takeover,86,57,66.28,875132,,1
+FP-Agent,ordinary_automation,7182,,98.6,546,5,1
+FP-Agent,paired_original,1440,1425,98.96,546,5,1
+FP-Agent,paired_substitution,1440,173,12.01,546,5,1
+FP-Agent,first_visit_held_out_default_classifier,2394,2392,99.92,786,9,1

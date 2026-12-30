@@ -1,0 +1,7 @@
+{
+  "principal": {"kind": "human", "id": "demo-customer"},
+  "session": {"id": "demo-visit", "seq": 0},
+  "action": "read_balance",
+  "attributes": {"authenticated": true},
+  "context": {"device": {"class": "mobile", "id": "demo-phone"}}
+}
